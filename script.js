@@ -344,7 +344,189 @@ const optimizedScroll = debounce(() => {
 
 window.addEventListener('scroll', optimizedScroll);
 
+// Custom Cursor Effect (Desktop only)
+if (window.matchMedia('(pointer: fine)').matches) {
+    const cursorDot = document.createElement('div');
+    cursorDot.className = 'cursor-dot';
+    document.body.appendChild(cursorDot);
+
+    const cursorOutline = document.createElement('div');
+    cursorOutline.className = 'cursor-outline';
+    document.body.appendChild(cursorOutline);
+
+    let mouseX = 0;
+    let mouseY = 0;
+    let outlineX = 0;
+    let outlineY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top = mouseY + 'px';
+    });
+
+    // Smooth cursor outline movement
+    function animateCursor() {
+        outlineX += (mouseX - outlineX) * 0.1;
+        outlineY += (mouseY - outlineY) * 0.1;
+        
+        cursorOutline.style.left = outlineX + 'px';
+        cursorOutline.style.top = outlineY + 'px';
+        
+        requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Cursor hover effects
+    const interactiveElements = document.querySelectorAll('a, button, .service-card, .gallery-item, .testimonial-card');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursorDot.style.transform = 'scale(1.5)';
+            cursorOutline.style.transform = 'scale(1.5)';
+            cursorOutline.style.opacity = '0.8';
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            cursorDot.style.transform = 'scale(1)';
+            cursorOutline.style.transform = 'scale(1)';
+            cursorOutline.style.opacity = '0.5';
+        });
+    });
+}
+
+// Floating Particles Effect
+function createParticle() {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    
+    const size = Math.random() * 4 + 2;
+    particle.style.width = size + 'px';
+    particle.style.height = size + 'px';
+    
+    const startX = Math.random() * window.innerWidth;
+    particle.style.left = startX + 'px';
+    particle.style.bottom = '-10px';
+    
+    const colors = ['#ff006e', '#8338ec', '#00f5ff', '#ffbe0b'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    particle.style.background = color;
+    particle.style.boxShadow = `0 0 10px ${color}`;
+    
+    const duration = Math.random() * 10 + 15;
+    particle.style.animationDuration = duration + 's';
+    
+    const delay = Math.random() * 5;
+    particle.style.animationDelay = delay + 's';
+    
+    document.body.appendChild(particle);
+    
+    setTimeout(() => {
+        particle.remove();
+    }, (duration + delay) * 1000);
+}
+
+// Create particles periodically
+setInterval(createParticle, 2000);
+
+// Add initial particles
+for (let i = 0; i < 10; i++) {
+    setTimeout(() => createParticle(), i * 200);
+}
+
+// Mouse trail effect
+let trail = [];
+const maxTrailLength = 20;
+
+document.addEventListener('mousemove', (e) => {
+    trail.push({ x: e.clientX, y: e.clientY, time: Date.now() });
+    
+    if (trail.length > maxTrailLength) {
+        trail.shift();
+    }
+    
+    // Remove old trail points
+    trail = trail.filter(point => Date.now() - point.time < 500);
+});
+
+// Magnetic effect for buttons and cards
+document.querySelectorAll('.btn, .service-card, .testimonial-card').forEach(el => {
+    el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        
+        el.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
+    });
+    
+    el.addEventListener('mouseleave', () => {
+        el.style.transform = 'translate(0, 0)';
+    });
+});
+
+// Text reveal animation on scroll
+const textElements = document.querySelectorAll('h1, h2, h3, p, .hero-subtitle');
+const textObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.animation = 'fadeInUp 0.8s ease forwards';
+            textObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.1 });
+
+textElements.forEach(el => {
+    el.style.opacity = '0';
+    textObserver.observe(el);
+});
+
+// Add glow effect on scroll for sections
+const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.boxShadow = '0 0 50px rgba(255, 0, 110, 0.2)';
+        } else {
+            entry.target.style.boxShadow = 'none';
+        }
+    });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('section').forEach(section => {
+    sectionObserver.observe(section);
+});
+
+// Interactive service icons
+document.querySelectorAll('.service-icon').forEach((icon, index) => {
+    icon.addEventListener('mouseenter', () => {
+        icon.style.animation = 'pulse 0.5s ease';
+    });
+});
+
+// Add pulse animation
+if (!document.querySelector('#pulse-animation')) {
+    const style = document.createElement('style');
+    style.id = 'pulse-animation';
+    style.textContent = `
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// Subtle parallax effect for background elements
+window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    
+    // Only apply to background pseudo-elements, not the sections themselves
+    document.querySelectorAll('section::before').forEach((bg, index) => {
+        // This is handled via CSS transforms on pseudo-elements
+    });
+});
+
 // Console welcome message
-console.log('%c🚗 AutoPro Services', 'font-size: 24px; font-weight: bold; color: #e94560;');
+console.log('%c🚗 AutoPro Services', 'font-size: 24px; font-weight: bold; color: #ff006e;');
 console.log('%cPremium Automotive Services Website', 'font-size: 14px; color: #666;');
 
